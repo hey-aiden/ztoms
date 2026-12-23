@@ -13,9 +13,9 @@ def _location_block(conf: str, prefix: str) -> str:
 def test_api_location_preserves_prefix():
     conf = (REPO_ROOT / "deploy" / "nginx" / "base.conf.template").read_text()
     block = _location_block(conf, "/api/ ")
-    # No trailing slash: /api/chat must reach harness:8000/api/chat, not /chat.
-    assert "proxy_pass http://harness:8000;" in block
-    assert "proxy_pass http://harness:8000/;" not in block
+    # No trailing slash: /api/chat must reach harness:8002/api/chat, not /chat.
+    assert "proxy_pass http://harness:8002;" in block
+    assert "proxy_pass http://harness:8002/;" not in block
 
 
 def test_resolver_configured_for_dynamic_upstreams():
