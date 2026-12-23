@@ -97,3 +97,9 @@ def test_health_probe_unhealthy(monkeypatch):
 
     monkeypatch.setattr("urllib.request.urlopen", lambda url, timeout=None: FakeResp())
     assert health_probe("http://localhost:3000/health").ok is False
+
+
+def test_health_probe_rejects_unallowed_host():
+    res = health_probe("http://169.254.169.254/latest/meta-data/")
+    assert res.ok is False
+    assert "not allowed" in res.summary

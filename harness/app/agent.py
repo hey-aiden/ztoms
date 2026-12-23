@@ -1,6 +1,7 @@
 """DeepSeek agent loop: streaming text + tool calling."""
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
 from typing import Callable
 
@@ -70,7 +71,8 @@ def run_agent_turn(
             if isinstance(data, dict) and "path" in data:
                 files_changed.append(data["path"])
                 emit(make_event(turn_id, "file_change", path=data["path"], status=data.get("status", "modified")))
-            working.append({"role": "tool", "tool_call_id": call_id, "content": result.summary})
+            content = json.dumps(result.data, ensure_ascii=False) if result.data is not None else result.summary
+            working.append({"role": "tool", "tool_call_id": call_id, "content": content})
 
     emit(make_event(turn_id, "status", stage="done"))
     emit(make_event(turn_id, "done", files_changed=files_changed, summary=summary))

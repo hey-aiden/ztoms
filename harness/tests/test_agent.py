@@ -65,4 +65,32 @@ def test_turn_executes_tool_then_loops():
     assert events[-1].data["files_changed"] == ["app/frontend/src/App.tsx"]
     second_msgs = seen[1]
     assert second_msgs[-1]["role"] == "tool"
-    assert second_msgs[-1]["content"] == "created"
+    assert "app/frontend/src/App.tsx" in second_msgs[-1]["content"]
+
+
+def test_tool_result_data_reaches_model():
+    seen = []
+
+    class FakeClient:
+        def chat(self, messages, tools):
+            seen.append(list(messages))
+            if len(seen) == 1:
+                yield SimpleNamespace(
+                    content=None,
+                    tool_calls=[{"id": "c1", "name": "read_file", "arguments": {"path": "a"}}],
+                )
+            else:
+                yield SimpleNamespace(content="ok", tool_calls=None)
+
+    def fake_read(args):
+        return ToolResult(ok=True, summary="read a", data={"content": "hello world"})
+
+    run_agent_turn(
+        "t1",
+        FakeClient(),
+        [{"role": "user", "content": "x"}],
+        [],
+        emit=lambda e: None,
+        tool_registry={"read_file": fake_read},
+    )
+    assert "hello world" in seen[1][-1]["content"]

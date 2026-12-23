@@ -2,8 +2,11 @@
 from __future__ import annotations
 
 import urllib.request
+from urllib.parse import urlparse
 
 from harness.app.tools.base import ToolResult
+
+_ALLOWED_PROBE_HOSTS = {"site-backend", "nginx", "localhost", "127.0.0.1"}
 
 
 def _emit(proc, on_output):
@@ -58,6 +61,9 @@ def restart_backend(container, image, network, port, env, run, on_output=None) -
 
 
 def health_probe(base_url: str) -> ToolResult:
+    host = urlparse(base_url).hostname or ""
+    if host not in _ALLOWED_PROBE_HOSTS:
+        return ToolResult(ok=False, summary=f"probe host not allowed: {host}")
     try:
         with urllib.request.urlopen(base_url, timeout=5) as resp:
             if resp.status == 200:
