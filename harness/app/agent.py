@@ -1,0 +1,77 @@
+"""DeepSeek agent loop: streaming text + tool calling."""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Callable
+
+from harness.app.events import Event, make_event
+from harness.app.tools.base import ToolResult
+
+
+@dataclass
+class TurnResult:
+    files_changed: list[str] = field(default_factory=list)
+    summary: str = ""
+
+
+def build_system_prompt(assets: list[str]) -> str:
+    asset_lines = "\n".join(f"- {a}" for a in assets) if assets else "(none)"
+    return (
+        "You are an AI site builder that generates a full-stack site into a shared workspace.\n"
+        "Conventions:\n"
+        "- Frontend: app/frontend (Vite + React, base '/preview/'), build output in app/frontend/dist.\n"
+        "- Backend: independent Node/Express service in app/backend, port 3000, routes /health and /api/*.\n"
+        "- Database: idempotent SQL in app/db/init/*.sql.\n"
+        "- The site is exposed at /preview/ (static) and /preview/api/ (proxied to backend) behind one nginx origin.\n"
+        "\nAvailable assets (use these public paths in generated code):\n"
+        f"{asset_lines}\n"
+        "\nUse the provided tools to write files, run SQL, configure nginx, build, and probe health."
+    )
+
+
+def run_agent_turn(
+    turn_id: str,
+    client,
+    messages: list[dict],
+    tools: list[dict],
+    emit: Callable[[Event], None],
+    tool_registry: dict[str, Callable[[dict], ToolResult]] | None = None,
+) -> TurnResult:
+    registry = tool_registry or {}
+    files_changed: list[str] = []
+    working = list(messages)
+    summary = ""
+
+    while True:
+        text_parts: list[str] = []
+        tool_calls = None
+        for chunk in client.chat(working, tools):
+            content = getattr(chunk, "content", None)
+            if content:
+                text_parts.append(content)
+                emit(make_event(turn_id, "text_delta", content=content))
+            tc = getattr(chunk, "tool_calls", None)
+            if tc:
+                tool_calls = tc
+
+        if not tool_calls:
+            summary = "".join(text_parts).strip()
+            break
+
+        emit(make_event(turn_id, "status", stage="running_tools"))
+        for tc in tool_calls:
+            name = tc["name"]
+            args = tc.get("arguments") or {}
+            call_id = tc.get("id", f"call_{name}")
+            emit(make_event(turn_id, "tool_call", tool=name, args=args))
+            result = registry[name](args)
+            emit(make_event(turn_id, "tool_result", tool=name, ok=result.ok, summary=result.summary))
+            data = result.data
+            if isinstance(data, dict) and "path" in data:
+                files_changed.append(data["path"])
+                emit(make_event(turn_id, "file_change", path=data["path"], status=data.get("status", "modified")))
+            working.append({"role": "tool", "tool_call_id": call_id, "content": result.summary})
+
+    emit(make_event(turn_id, "status", stage="done"))
+    emit(make_event(turn_id, "done", files_changed=files_changed, summary=summary))
+    return TurnResult(files_changed=files_changed, summary=summary)
