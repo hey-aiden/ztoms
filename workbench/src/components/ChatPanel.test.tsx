@@ -33,7 +33,7 @@ describe("ChatPanel", () => {
 
 describe("ToolStatus", () => {
   it("shows running then ok", () => {
-    const toolCall: SseEvent = { type: "tool_call", tool: "build_frontend", args: {} };
+    const toolCall: SseEvent = { type: "tool_call", turn_id: "t", tool: "build_frontend", args: {} };
     const { rerender } = render(<ToolStatus events={[toolCall]} />);
     expect(screen.getByText(/执行中/)).toBeInTheDocument();
 
@@ -41,7 +41,7 @@ describe("ToolStatus", () => {
       <ToolStatus
         events={[
           toolCall,
-          { type: "tool_result", tool: "build_frontend", ok: true, summary: "built" },
+          { type: "tool_result", turn_id: "t", tool: "build_frontend", ok: true, summary: "built" },
         ]}
       />,
     );

@@ -8,7 +8,13 @@ interface FileTreeProps {
 }
 
 export function FileTree({ root = "app", onSelect }: FileTreeProps) {
-  return <TreeDir path={root} onSelect={onSelect} />;
+  const [refreshKey, setRefreshKey] = useState(0);
+  return (
+    <div>
+      <button onClick={() => setRefreshKey((k) => k + 1)}>刷新</button>
+      <TreeDir key={refreshKey} path={root} onSelect={onSelect} />
+    </div>
+  );
 }
 
 function TreeDir({ path, onSelect }: { path: string; onSelect: (p: string) => void }) {
