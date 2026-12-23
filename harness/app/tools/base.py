@@ -15,6 +15,9 @@ class ToolResult:
 
 def safe_resolve(workspace: Path, rel: str) -> Path:
     workspace = workspace.resolve()
+    # 模型常用 "/" 表示工作区根、"/app" 表示子目录；把前导 / 当作相对工作区，
+    # 而不是绝对文件系统路径。真正的穿越（../）仍会被下面的校验拦住。
+    rel = rel.lstrip("/")
     candidate = (workspace / rel).resolve()
     if candidate != workspace and not candidate.is_relative_to(workspace):
         raise ValueError(f"path escapes workspace: {rel!r}")

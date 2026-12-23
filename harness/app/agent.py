@@ -86,7 +86,11 @@ def run_agent_turn(
             args = tc.get("arguments") or {}
             call_id = tc.get("id", f"call_{name}")
             emit(make_event(turn_id, "tool_call", tool=name, args=args))
-            result = registry[name](args)
+            if name in registry:
+                result = registry[name](args)
+            else:
+                # 模型偶尔会编造不存在的工具名；返回失败而非抛异常，让它自纠
+                result = ToolResult(ok=False, summary=f"unknown tool: {name}")
             emit(make_event(turn_id, "tool_result", tool=name, ok=result.ok, summary=result.summary))
             data = result.data
             if isinstance(data, dict) and "path" in data:

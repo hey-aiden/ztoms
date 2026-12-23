@@ -9,6 +9,12 @@ def test_safe_resolve_rejects_escape(tmp_path):
         safe_resolve(tmp_path, "../etc/passwd")
 
 
+def test_safe_resolve_treats_absolute_as_workspace_relative(tmp_path):
+    # 模型会用 "/" 表示工作区根、"/app" 表示子目录
+    assert safe_resolve(tmp_path, "/") == tmp_path.resolve()
+    assert safe_resolve(tmp_path, "/app") == (tmp_path / "app").resolve()
+
+
 def test_save_trigger_mapping():
     assert save_trigger_for("app/frontend/src/App.tsx") == "build_frontend"
     assert save_trigger_for("app/backend/src/index.js") == "build_restart_backend"

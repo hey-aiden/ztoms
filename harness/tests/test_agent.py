@@ -101,3 +101,33 @@ def test_tool_result_data_reaches_model():
         tool_registry={"read_file": fake_read},
     )
     assert "hello world" in seen[1][-1]["content"]
+
+
+def test_unknown_tool_returns_error_not_raise():
+    class FakeClient:
+        def __init__(self):
+            self.count = 0
+
+        def chat(self, messages, tools):
+            self.count += 1
+            if self.count == 1:
+                yield SimpleNamespace(
+                    content=None,
+                    tool_calls=[{"id": "c1", "name": "edit_file", "arguments": {"path": "x"}}],
+                )
+            else:
+                yield SimpleNamespace(content="ok", tool_calls=None)
+
+    events = []
+    result = run_agent_turn(
+        "t1",
+        FakeClient(),
+        [{"role": "user", "content": "x"}],
+        [],
+        emit=events.append,
+        tool_registry={},
+    )
+    tool_results = [e for e in events if e.type == "tool_result"]
+    assert tool_results[0].data["ok"] is False
+    assert "unknown tool" in tool_results[0].data["summary"]
+    assert result.summary == "ok"
