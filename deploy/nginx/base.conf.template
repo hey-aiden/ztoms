@@ -9,7 +9,7 @@ http {
     default_type application/octet-stream;
     sendfile on;
 
-    # Docker embedded DNS; resolves dynamic upstreams (site-backend) at request time.
+    # Docker embedded DNS; resolves upstreams at REQUEST time (not startup).
     resolver 127.0.0.11 valid=10s ipv6=off;
 
     server {
@@ -24,18 +24,21 @@ http {
             return 302 /ztoms/;
         }
 
-        # Workbench (Vite dev server, base=/ztoms/)
+        # Workbench (Vite dev server, base=/ztoms/); 请求时解析
         location /ztoms/ {
-            proxy_pass http://workbench:5173;
+            set $workbench http://workbench:5173;
+            proxy_pass $workbench;
             proxy_http_version 1.1;
             proxy_set_header Upgrade $http_upgrade;
             proxy_set_header Connection "upgrade";
             proxy_set_header Host $host;
         }
 
-        # Harness API (SSE streaming: no buffering); strip /ztoms/api -> /api
+        # Harness API (SSE); strip /ztoms/api -> /api; 请求时解析
         location /ztoms/api/ {
-            proxy_pass http://harness:8002/api/;
+            set $harness http://harness:8002;
+            rewrite ^/ztoms/api/(.*)$ /api/$1 break;
+            proxy_pass $harness;
             proxy_http_version 1.1;
             proxy_buffering off;
             proxy_set_header X-Accel-Buffering no;

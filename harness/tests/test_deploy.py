@@ -13,8 +13,10 @@ def _location_block(conf: str, prefix: str) -> str:
 def test_ztoms_api_strips_ztoms_prefix():
     conf = (REPO_ROOT / "deploy" / "nginx" / "base.conf.template").read_text()
     block = _location_block(conf, "/ztoms/api/ ")
-    # /ztoms/api/chat must reach harness:8002/api/chat (strip /ztoms, keep /api).
-    assert "proxy_pass http://harness:8002/api/;" in block
+    # /ztoms/api/chat must reach harness:8002/api/chat (strip /ztoms, keep /api),
+    # resolved at request time via a variable (not static proxy_pass).
+    assert "set $harness http://harness:8002;" in block
+    assert "proxy_pass $harness;" in block
 
 
 def test_resolver_configured_for_dynamic_upstreams():
