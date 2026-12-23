@@ -6,10 +6,10 @@ from harness.app.tools.base import ToolResult
 
 
 def test_build_system_prompt_mentions_assets():
-    prompt = build_system_prompt(["/assets/logo.png"])
-    assert "/preview/" in prompt
-    assert "/preview/api/" in prompt
-    assert "/assets/logo.png" in prompt
+    prompt = build_system_prompt(["/ztoms/assets/logo.png"])
+    assert "/ztoms/preview/" in prompt
+    assert "/ztoms/preview/api/" in prompt
+    assert "/ztoms/assets/logo.png" in prompt
 
 
 def test_turn_streams_text():

@@ -43,7 +43,7 @@ describe("saveFile", () => {
 
     await saveFile("app/frontend/src/App.tsx", "hello");
 
-    expect(fetchMock).toHaveBeenCalledWith("/api/files", {
+    expect(fetchMock).toHaveBeenCalledWith("/ztoms/api/files", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ path: "app/frontend/src/App.tsx", content: "hello" }),
@@ -64,7 +64,7 @@ describe("uploadAsset", () => {
 
     expect(fetchMock).toHaveBeenCalledOnce();
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe("/api/assets");
+    expect(url).toBe("/ztoms/api/assets");
     expect(init.method).toBe("POST");
     expect(init.body).toBeInstanceOf(FormData);
     expect((init.body as FormData).get("file")).toBe(file);

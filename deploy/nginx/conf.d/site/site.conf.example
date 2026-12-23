@@ -1,14 +1,14 @@
 # Example of the site nginx snippet the harness writes to site.conf.
 # It is included by base.conf via `include /etc/nginx/conf.d/site/*.conf;`.
 
-# Static frontend (SPA) at /preview/
-location /preview/ {
+# Static frontend (SPA) at /ztoms/preview/
+location /ztoms/preview/ {
     alias /workspace/site/app/frontend/dist/;
-    try_files $uri $uri/ /preview/index.html;
+    try_files $uri $uri/ /ztoms/preview/index.html;
 }
 
 # No site generated yet -> serve a friendly empty state (HTTP 200).
-location = /preview/index.html {
+location = /ztoms/preview/index.html {
     alias /workspace/site/app/frontend/dist/index.html;
     error_page 404 =200 @preview_empty;
 }
@@ -18,12 +18,12 @@ location @preview_empty {
     try_files /index.html =404;
 }
 
-# Backend API at /preview/api/ -> site-backend (dynamic container; resolved at request time)
+# Backend API at /ztoms/preview/api/ -> site-backend (dynamic container; resolved at request time)
 # Use a variable + `resolver` (set in base.conf) so nginx resolves site-backend lazily,
 # not at startup — site-backend is spawned by the harness and may not exist yet.
-location /preview/api/ {
+location /ztoms/preview/api/ {
     set $backend http://site-backend:3000;
-    rewrite ^/preview/api/(.*)$ /api/$1 break;
+    rewrite ^/ztoms/preview/api/(.*)$ /api/$1 break;
     proxy_pass $backend;
     proxy_http_version 1.1;
     proxy_set_header Host $host;

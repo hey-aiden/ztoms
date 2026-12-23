@@ -16,8 +16,8 @@ http {
         listen 80;
         server_name _;
 
-        # Workbench (Vite dev server, served through this single origin)
-        location / {
+        # Workbench (Vite dev server, base=/ztoms/)
+        location /ztoms/ {
             proxy_pass http://workbench:5173;
             proxy_http_version 1.1;
             proxy_set_header Upgrade $http_upgrade;
@@ -25,9 +25,9 @@ http {
             proxy_set_header Host $host;
         }
 
-        # Harness API (SSE streaming: no buffering)
-        location /api/ {
-            proxy_pass http://harness:8002;
+        # Harness API (SSE streaming: no buffering); strip /ztoms/api -> /api
+        location /ztoms/api/ {
+            proxy_pass http://harness:8002/api/;
             proxy_http_version 1.1;
             proxy_buffering off;
             proxy_set_header X-Accel-Buffering no;
@@ -35,8 +35,8 @@ http {
             proxy_read_timeout 3600s;
         }
 
-        # Shared assets
-        location /assets/ {
+        # Shared assets; strip /ztoms/assets -> /workspace/assets
+        location /ztoms/assets/ {
             alias /workspace/assets/;
         }
 

@@ -139,10 +139,10 @@ def test_assets_upload(tmp_path):
     client = TestClient(create_app(config))
     resp = client.post("/api/assets", files={"file": ("logo.png", b"PNGDATA", "image/png")})
     assert resp.status_code == 200
-    assert resp.json()["path"] == "/assets/logo.png"
+    assert resp.json()["path"] == "/ztoms/assets/logo.png"
     assert (Path(config.assets_dir) / "logo.png").read_bytes() == b"PNGDATA"
     session = load_session(Path(config.workspace_dir) / ".harness" / "session.json")
-    assert session.assets == ["/assets/logo.png"]
+    assert session.assets == ["/ztoms/assets/logo.png"]
 
 
 def test_chat_streams_sse(tmp_path):

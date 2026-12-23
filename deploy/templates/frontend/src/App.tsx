@@ -4,7 +4,7 @@ export default function App() {
   const [message, setMessage] = useState("loading…");
 
   useEffect(() => {
-    fetch("/preview/api/hello")
+    fetch("/ztoms/preview/api/hello")
       .then((r) => r.json())
       .then((d) => setMessage(d.message ?? "ok"))
       .catch(() => setMessage("backend unreachable"));

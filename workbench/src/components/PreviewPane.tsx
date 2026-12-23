@@ -4,7 +4,8 @@ export function PreviewPane() {
   const [route, setRoute] = useState("");
   const [nonce, setNonce] = useState(0);
 
-  const src = route ? `/preview/${route.replace(/^\/+/, "")}` : "/preview/";
+  const base = import.meta.env.BASE_URL;
+  const src = route ? `${base}preview/${route.replace(/^\/+/, "")}` : `${base}preview/`;
 
   return (
     <div className="preview">

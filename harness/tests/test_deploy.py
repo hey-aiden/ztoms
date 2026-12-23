@@ -10,23 +10,21 @@ def _location_block(conf: str, prefix: str) -> str:
     raise AssertionError(f"location {prefix} not found")
 
 
-def test_api_location_preserves_prefix():
+def test_ztoms_api_strips_ztoms_prefix():
     conf = (REPO_ROOT / "deploy" / "nginx" / "base.conf.template").read_text()
-    block = _location_block(conf, "/api/ ")
-    # No trailing slash: /api/chat must reach harness:8002/api/chat, not /chat.
-    assert "proxy_pass http://harness:8002;" in block
-    assert "proxy_pass http://harness:8002/;" not in block
+    block = _location_block(conf, "/ztoms/api/ ")
+    # /ztoms/api/chat must reach harness:8002/api/chat (strip /ztoms, keep /api).
+    assert "proxy_pass http://harness:8002/api/;" in block
 
 
 def test_resolver_configured_for_dynamic_upstreams():
     conf = (REPO_ROOT / "deploy" / "nginx" / "base.conf.template").read_text()
-    # Docker embedded DNS so dynamic upstreams (site-backend) resolve at request time.
     assert "resolver 127.0.0.11" in conf
 
 
 def test_preview_api_resolves_backend_at_request_time():
     conf = (REPO_ROOT / "deploy" / "nginx" / "conf.d" / "site" / "site.conf").read_text()
-    block = _location_block(conf, "/preview/api/ ")
+    block = _location_block(conf, "/ztoms/preview/api/ ")
     # site-backend is dynamically spawned; resolve it lazily via a variable,
     # not a static proxy_pass (which nginx resolves at startup and fails on).
     assert "set $backend http://site-backend:3000;" in block
