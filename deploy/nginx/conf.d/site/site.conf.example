@@ -7,6 +7,17 @@ location /preview/ {
     try_files $uri $uri/ /preview/index.html;
 }
 
+# No site generated yet -> serve a friendly empty state (HTTP 200).
+location = /preview/index.html {
+    alias /workspace/site/app/frontend/dist/index.html;
+    error_page 404 =200 @preview_empty;
+}
+
+location @preview_empty {
+    root /usr/share/nginx/preview-empty;
+    try_files /index.html =404;
+}
+
 # Backend API at /preview/api/ -> site-backend (dynamic container; resolved at request time)
 # Use a variable + `resolver` (set in base.conf) so nginx resolves site-backend lazily,
 # not at startup — site-backend is spawned by the harness and may not exist yet.

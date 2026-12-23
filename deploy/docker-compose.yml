@@ -42,6 +42,7 @@ services:
     volumes:
       - ./nginx/base.conf.template:/etc/nginx/nginx.conf:ro
       - ./nginx/conf.d/site:/etc/nginx/conf.d/site
+      - ./nginx/preview-empty:/usr/share/nginx/preview-empty:ro
       - workspace:/workspace:ro
     networks:
       - site_net
