@@ -7,9 +7,13 @@ location /preview/ {
     try_files $uri $uri/ /preview/index.html;
 }
 
-# Backend API at /preview/api/ -> site-backend (path prefix stripped)
+# Backend API at /preview/api/ -> site-backend (dynamic container; resolved at request time)
+# Use a variable + `resolver` (set in base.conf) so nginx resolves site-backend lazily,
+# not at startup — site-backend is spawned by the harness and may not exist yet.
 location /preview/api/ {
-    proxy_pass http://site-backend:3000/api/;
+    set $backend http://site-backend:3000;
+    rewrite ^/preview/api/(.*)$ /api/$1 break;
+    proxy_pass $backend;
     proxy_http_version 1.1;
     proxy_set_header Host $host;
 }

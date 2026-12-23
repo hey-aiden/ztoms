@@ -9,6 +9,9 @@ http {
     default_type application/octet-stream;
     sendfile on;
 
+    # Docker embedded DNS; resolves dynamic upstreams (site-backend) at request time.
+    resolver 127.0.0.11 valid=10s ipv6=off;
+
     server {
         listen 80;
         server_name _;

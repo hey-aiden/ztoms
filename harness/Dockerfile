@@ -10,8 +10,11 @@ RUN apt-get update \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY app ./app
+# Source uses absolute `harness.app.*` imports; mirror that layout in the image
+# so `uvicorn harness.app.main:app` can resolve them.
+COPY __init__.py ./harness/__init__.py
+COPY app ./harness/app
 
 EXPOSE 8000
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "harness.app.main:app", "--host", "0.0.0.0", "--port", "8000"]
