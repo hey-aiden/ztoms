@@ -1,0 +1,68 @@
+services:
+  harness:
+    build:
+      context: ../harness
+    volumes:
+      - workspace:/workspace
+      - ./nginx/conf.d/site:/etc/nginx/conf.d/site
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-chat}
+      WORKSPACE_DIR: /workspace
+      SITE_DIR: /workspace/site
+      ASSETS_DIR: /workspace/assets
+      DB_DSN: ${DB_DSN:-mysql+pymysql://site:site@mysql:3306/site}
+      DOCKER_NETWORK: ${DOCKER_NETWORK:-site-net}
+      BACKEND_CONTAINER: ${BACKEND_CONTAINER:-site-backend}
+      BACKEND_PORT: ${BACKEND_PORT:-3000}
+      NGINX_CONTAINER: ${NGINX_CONTAINER:-nginx}
+      NGINX_CONF_DIR: /etc/nginx/conf.d/site
+      NGINX_TEST_CMD: ${NGINX_TEST_CMD:-nginx -t}
+      NGINX_RELOAD_CMD: ${NGINX_RELOAD_CMD:-nginx -s reload}
+    networks:
+      - site_net
+
+  workbench:
+    build:
+      context: ../workbench
+    volumes:
+      - ../workbench:/app
+      - /app/node_modules
+    command: npm run dev -- --host 0.0.0.0 --port 5173
+    networks:
+      - site_net
+
+  nginx:
+    image: nginx:1.27-alpine
+    profiles: ["local-deps"]
+    ports:
+      - "${NGINX_HOST_PORT:-8080}:80"
+    volumes:
+      - ./nginx/base.conf.template:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d/site:/etc/nginx/conf.d/site
+      - workspace:/workspace:ro
+    networks:
+      - site_net
+
+  mysql:
+    image: mysql:8.4
+    profiles: ["local-deps"]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-site}
+      MYSQL_USER: ${MYSQL_USER:-site}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-site}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - site_net
+
+volumes:
+  workspace:
+  mysql_data:
+
+networks:
+  site_net:
+    name: ${DOCKER_NETWORK:-site-net}
