@@ -13,13 +13,27 @@ export function AssetUpload() {
   }
 
   return (
-    <div>
-      <input ref={inputRef} type="file" accept="image/*" onChange={handleFile} aria-label="上传素材" />
-      <ul>
-        {paths.map((p) => (
-          <li key={p}>{p}</li>
-        ))}
-      </ul>
+    <div className="assets">
+      <div className="assets__head">
+        <span className="assets__label">素材</span>
+        <input
+          ref={inputRef}
+          className="assets__input"
+          type="file"
+          accept="image/*"
+          onChange={handleFile}
+          aria-label="上传素材"
+        />
+      </div>
+      {paths.length > 0 && (
+        <ul className="assets__list">
+          {paths.map((p) => (
+            <li key={p} className="assets__item">
+              {p}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

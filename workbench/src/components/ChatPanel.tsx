@@ -50,34 +50,47 @@ export function ChatPanel() {
   }
 
   return (
-    <div>
-      <ul>
+    <div className="chat">
+      <div className="chat__messages">
+        {messages.length === 0 && !live.text && (
+          <div className="chat__empty">
+            <h3>让 AI 帮你建站</h3>
+            <p>描述你想要的站点，我会生成前后端、建表并配好预览。</p>
+          </div>
+        )}
         {messages.map((m) => (
-          <li key={m.id}>
-            <strong>{m.role === "user" ? "你" : "AI"}:</strong> {m.text}
+          <div key={m.id} className={`message message--${m.role}`}>
+            <div className="message__label">{m.role === "user" ? "你" : "AI"}</div>
+            <div className="message__bubble">{m.text}</div>
             {m.files_changed && m.files_changed.length > 0 && (
-              <div>本轮改动: {m.files_changed.join(", ")}</div>
+              <div className="message__files">
+                <strong>本轮改动</strong>：{m.files_changed.join(", ")}
+              </div>
             )}
-          </li>
+          </div>
         ))}
-      </ul>
-      {live.text && (
-        <div data-testid="live">
-          <strong>AI:</strong> {live.text}
-        </div>
-      )}
-      <ToolStatus events={live.tools} />
-      <form onSubmit={handleSubmit}>
-        <input
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="描述你想生成的站点"
-          aria-label="消息"
-        />
-        <button type="submit" disabled={loading}>
-          发送
-        </button>
-      </form>
+        {live.text && (
+          <div className="message message--assistant" data-testid="live">
+            <div className="message__label">AI</div>
+            <div className="message__bubble">{live.text}</div>
+          </div>
+        )}
+        <ToolStatus events={live.tools} />
+      </div>
+      <div className="chat__composer">
+        <form className="chat__form" onSubmit={handleSubmit}>
+          <input
+            className="chat__input"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="描述你想生成的站点"
+            aria-label="消息"
+          />
+          <button className="btn btn--primary" type="submit" disabled={loading}>
+            发送
+          </button>
+        </form>
+      </div>
     </div>
   );
 }

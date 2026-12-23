@@ -21,12 +21,14 @@ function languageFor(path: string): string {
 
 export function EditorPane({ path, content, onChange }: EditorPaneProps) {
   const [message, setMessage] = useState<string | null>(null);
+  const [ok, setOk] = useState(true);
   const [saving, setSaving] = useState(false);
 
   async function handleSave() {
     setSaving(true);
     const result = await saveFile(path, content);
     setSaving(false);
+    setOk(result.ok);
     setMessage(
       result.ok
         ? result.triggered
@@ -37,20 +39,26 @@ export function EditorPane({ path, content, onChange }: EditorPaneProps) {
   }
 
   return (
-    <div>
-      <div>
-        <span>{path}</span>
-        <button onClick={handleSave} disabled={saving}>
+    <>
+      <div className="editor__bar">
+        <span className="editor__path">{path}</span>
+        {message && (
+          <span className={`editor__msg ${ok ? "editor__msg--ok" : "editor__msg--err"}`} data-testid="save-message">
+            {message}
+          </span>
+        )}
+        <button className="btn btn--primary" onClick={handleSave} disabled={saving}>
           保存
         </button>
-        {message && <div data-testid="save-message">{message}</div>}
       </div>
-      <Editor
-        height="400px"
-        defaultLanguage={languageFor(path)}
-        value={content}
-        onChange={(v) => onChange(v ?? "")}
-      />
-    </div>
+      <div className="editor__canvas">
+        <Editor
+          height="100%"
+          defaultLanguage={languageFor(path)}
+          value={content}
+          onChange={(v) => onChange(v ?? "")}
+        />
+      </div>
+    </>
   );
 }
