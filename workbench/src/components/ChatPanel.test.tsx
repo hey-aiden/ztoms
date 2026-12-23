@@ -7,6 +7,7 @@ import { ToolStatus } from "./ToolStatus";
 
 vi.mock("../api", () => ({
   sendChat: vi.fn(),
+  getSession: vi.fn().mockResolvedValue({ messages: [], assets: [] }),
 }));
 
 const sendChatMock = vi.mocked(sendChat);

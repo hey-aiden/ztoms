@@ -72,3 +72,12 @@ export async function uploadAsset(file: File): Promise<{ path: string }> {
   const resp = await fetch("/api/assets", { method: "POST", body: form });
   return await resp.json();
 }
+
+export async function getSession(): Promise<{
+  messages: { role: string; content: string }[];
+  assets: string[];
+}> {
+  const resp = await fetch("/api/session");
+  if (!resp.ok) throw new Error(`session failed: ${resp.status}`);
+  return await resp.json();
+}

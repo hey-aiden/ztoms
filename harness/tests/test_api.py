@@ -8,7 +8,7 @@ from harness.app.agent import TurnResult
 from harness.app.config import Config
 from harness.app.events import make_event
 from harness.app.main import _build_tool_registry, _default_run, create_app
-from harness.app.session import load_session
+from harness.app.session import Session, load_session, save_session
 from harness.app.tools.base import ToolResult
 
 
@@ -75,6 +75,27 @@ def test_export_site(tmp_path):
 def test_export_no_site_returns_404(tmp_path):
     client = TestClient(create_app(make_config(tmp_path)))
     assert client.get("/api/export").status_code == 404
+
+
+def test_get_session_returns_history(tmp_path):
+    config = make_config(tmp_path)
+    session_path = Path(config.workspace_dir) / ".harness" / "session.json"
+    save_session(
+        session_path,
+        Session(messages=[{"role": "user", "content": "hi"}, {"role": "assistant", "content": "hello"}], assets=[]),
+    )
+
+    client = TestClient(create_app(config))
+    resp = client.get("/api/session")
+    assert resp.status_code == 200
+    assert resp.json()["messages"] == [{"role": "user", "content": "hi"}, {"role": "assistant", "content": "hello"}]
+
+
+def test_get_session_empty(tmp_path):
+    client = TestClient(create_app(make_config(tmp_path)))
+    resp = client.get("/api/session")
+    assert resp.status_code == 200
+    assert resp.json()["messages"] == []
 
 
 def test_files_get_list_and_read(tmp_path):

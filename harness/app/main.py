@@ -198,6 +198,11 @@ def create_app(config: Config, *, agent=None, triggers=None) -> FastAPI:
             headers={"Content-Disposition": 'attachment; filename="site.zip"'},
         )
 
+    @app.get("/api/session")
+    def get_session():
+        session = load_session(_session_path(config))
+        return {"messages": session.messages, "assets": session.assets}
+
     @app.get("/api/files")
     def get_file(path: str = ""):
         site = Path(config.site_dir)

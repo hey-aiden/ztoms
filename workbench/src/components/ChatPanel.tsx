@@ -1,5 +1,5 @@
-import { useRef, useState, type FormEvent } from "react";
-import { sendChat } from "../api";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { getSession, sendChat } from "../api";
 import type { SseEvent } from "../types";
 import { ToolStatus } from "./ToolStatus";
 
@@ -16,6 +16,20 @@ export function ChatPanel() {
   const [loading, setLoading] = useState(false);
   const [live, setLive] = useState<{ text: string; tools: SseEvent[] }>({ text: "", tools: [] });
   const nextId = useRef(1);
+
+  useEffect(() => {
+    getSession()
+      .then((s) => {
+        const loaded = s.messages.map((m, i) => ({
+          id: i + 1,
+          role: m.role as "user" | "assistant",
+          text: m.content,
+        }));
+        setMessages(loaded);
+        nextId.current = loaded.length + 1;
+      })
+      .catch(() => {});
+  }, []);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
