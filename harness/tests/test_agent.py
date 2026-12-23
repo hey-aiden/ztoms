@@ -1,4 +1,5 @@
 from types import SimpleNamespace
+import json
 
 from harness.app.agent import build_system_prompt, run_agent_turn
 from harness.app.tools.base import ToolResult
@@ -64,6 +65,12 @@ def test_turn_executes_tool_then_loops():
     assert result.files_changed == ["app/frontend/src/App.tsx"]
     assert events[-1].data["files_changed"] == ["app/frontend/src/App.tsx"]
     second_msgs = seen[1]
+    assert [m["role"] for m in second_msgs] == ["user", "assistant", "tool"]
+    assistant = second_msgs[1]
+    tc0 = assistant["tool_calls"][0]
+    assert tc0["type"] == "function"
+    assert tc0["function"]["name"] == "write_file"
+    assert json.loads(tc0["function"]["arguments"]) == {"path": "app/frontend/src/App.tsx", "content": "x"}
     assert second_msgs[-1]["role"] == "tool"
     assert "app/frontend/src/App.tsx" in second_msgs[-1]["content"]
 

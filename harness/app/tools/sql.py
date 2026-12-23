@@ -39,6 +39,7 @@ def run_sql(dsn: str, sql: str, run) -> ToolResult:
     info = _parse_dsn(dsn)
     cmd = [
         "mysql",
+        "--skip-ssl",
         f"--host={info['host']}",
         f"--port={info['port']}",
         f"--user={info['user']}",

@@ -34,6 +34,7 @@ def test_run_sql_passes_dsn_and_sql():
     assert "--host=mysql" in cmd
     assert "--user=site" in cmd
     assert "--password=site" in cmd
+    assert "--skip-ssl" in cmd
 
 
 def test_run_sql_rejects_forbidden_without_running():

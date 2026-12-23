@@ -59,6 +59,26 @@ def run_agent_turn(
             summary = "".join(text_parts).strip()
             break
 
+        # Append the assistant message that carries the tool_calls, so the
+        # following `role=tool` messages are a valid response to it.
+        working.append(
+            {
+                "role": "assistant",
+                "content": "".join(text_parts) or None,
+                "tool_calls": [
+                    {
+                        "id": tc.get("id", f"call_{tc['name']}"),
+                        "type": "function",
+                        "function": {
+                            "name": tc["name"],
+                            "arguments": json.dumps(tc.get("arguments") or {}),
+                        },
+                    }
+                    for tc in tool_calls
+                ],
+            }
+        )
+
         emit(make_event(turn_id, "status", stage="running_tools"))
         for tc in tool_calls:
             name = tc["name"]

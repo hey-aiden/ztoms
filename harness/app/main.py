@@ -26,7 +26,10 @@ BACKEND_IMAGE = "site-backend:latest"
 
 
 def _default_run(cmd, cwd=None):
-    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
+    try:
+        return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
+    except FileNotFoundError:
+        return subprocess.CompletedProcess(cmd, 127, stdout="", stderr=f"command not found: {cmd[0]}")
 
 
 def _session_path(config: Config) -> Path:
@@ -69,13 +72,13 @@ def _build_triggers(config: Config, run) -> dict[str, Callable[[], ToolResult]]:
 
 def _build_tool_registry(config: Config, run, on_output) -> dict:
     def files_list(args):
-        return list_dir(config.site_dir, args.get("path", ""))
+        return list_dir(Path(config.site_dir), args.get("path", ""))
 
     def files_read(args):
-        return read_file(config.site_dir, args["path"])
+        return read_file(Path(config.site_dir), args["path"])
 
     def files_write(args):
-        return write_file(config.site_dir, args["path"], args["content"])
+        return write_file(Path(config.site_dir), args["path"], args["content"])
 
     def sql(args):
         return run_sql(config.db_dsn, args["sql"], run)

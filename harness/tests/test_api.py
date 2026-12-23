@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 from harness.app.agent import TurnResult
 from harness.app.config import Config
 from harness.app.events import make_event
-from harness.app.main import create_app
+from harness.app.main import _build_tool_registry, _default_run, create_app
 from harness.app.session import load_session
 from harness.app.tools.base import ToolResult
 
@@ -39,6 +39,21 @@ def make_config(tmp_path) -> Config:
 def test_health(tmp_path):
     client = TestClient(create_app(make_config(tmp_path)))
     assert client.get("/api/health").json() == {"ok": True}
+
+
+def test_default_run_missing_command_returns_failure():
+    # A missing binary must surface as a non-zero returncode, not raise,
+    # so the tools report a ToolResult failure instead of killing the turn.
+    proc = _default_run(["definitely-not-a-real-command-xyz"])
+    assert proc.returncode != 0
+
+
+def test_tool_registry_file_tools_accept_str_config(tmp_path):
+    # config.site_dir is a str; the file tools must still work (they resolve it as Path).
+    config = make_config(tmp_path)
+    registry = _build_tool_registry(config, _default_run, on_output=lambda tool: lambda s, d: None)
+    res = registry["list_dir"]({"path": "app"})
+    assert res.ok is False  # path does not exist, but must not raise
 
 
 def test_files_get_list_and_read(tmp_path):
