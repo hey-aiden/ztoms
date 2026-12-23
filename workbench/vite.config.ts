@@ -3,6 +3,10 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
+  server: {
+    // Docker bind mounts don't emit fs events, so poll for HMR to work.
+    watch: { usePolling: true },
+  },
   test: {
     environment: "jsdom",
     setupFiles: "./src/setupTests.ts",

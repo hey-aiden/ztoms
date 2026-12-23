@@ -637,9 +637,12 @@ input {
   font-weight: 500;
 }
 
-.tree__nested {
-  margin-left: 9px;
-  padding-left: 12px;
+/* Nested level: indent + guide line. Must out-specificity the
+   `.tree ul { margin:0; padding:0 }` reset (0,1,1), so use `ul.tree__nested`
+   (0,2,1) — otherwise the indent collapses and the tree looks flat. */
+.tree ul.tree__nested {
+  margin-left: 14px; /* guide line under the parent caret (~14px) */
+  padding-left: 10px;
   border-left: 1px solid var(--border);
 }
 
