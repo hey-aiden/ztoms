@@ -24,6 +24,7 @@ def build_system_prompt(assets: list[str]) -> str:
         "- Backend: independent Node/Express service in app/backend, port 3000, routes /health and /api/*.\n"
         "- Database: idempotent SQL in app/db/init/*.sql.\n"
         "- The site is exposed at /ztoms/preview/ (static) and /ztoms/preview/api/ (proxied to backend) behind one nginx origin.\n"
+        "- The standard /ztoms/preview/ and /ztoms/preview/api/ nginx routes are already configured; use write_nginx_config only for additional custom locations.\n"
         "\nAvailable assets (use these public paths in generated code):\n"
         f"{asset_lines}\n"
         "\nUse the provided tools to write files, run SQL, configure nginx, build, and probe health."

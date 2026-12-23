@@ -25,7 +25,7 @@ def test_success_writes_and_reloads(tmp_path):
         run=fake_run,
     )
     assert res.ok is True
-    assert (conf_dir / "site.conf").read_text() == "location /preview/ { }"
+    assert (conf_dir / "site-generated.conf").read_text() == "location /preview/ { }"
     assert calls == [
         ["docker", "exec", "nginx", "nginx", "-t"],
         ["docker", "exec", "nginx", "nginx", "-s", "reload"],
@@ -35,7 +35,7 @@ def test_success_writes_and_reloads(tmp_path):
 def test_rollback_on_validate_fail(tmp_path):
     conf_dir = tmp_path
     old = "location /preview/ { old }"
-    (conf_dir / "site.conf").write_text(old)
+    (conf_dir / "site-generated.conf").write_text(old)
 
     calls = []
 
@@ -53,5 +53,5 @@ def test_rollback_on_validate_fail(tmp_path):
     )
     assert res.ok is False
     assert "invalid config" in res.summary
-    assert (conf_dir / "site.conf").read_text() == old
+    assert (conf_dir / "site-generated.conf").read_text() == old
     assert calls == [["docker", "exec", "nginx", "nginx", "-t"]]

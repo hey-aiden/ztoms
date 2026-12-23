@@ -143,7 +143,7 @@ def _tool_schemas() -> list[dict]:
         fn("read_file", "Read a file under the site workspace.", {"path": {"type": "string"}}, ["path"]),
         fn("write_file", "Write/overwrite a file under the site workspace.", {"path": {"type": "string"}, "content": {"type": "string"}}, ["path", "content"]),
         fn("run_sql", "Run idempotent SQL against the site database.", {"sql": {"type": "string"}}, ["sql"]),
-        fn("write_nginx_config", "Write the site nginx snippet (a set of location blocks included in the base server block) and reload; rolls back on validation failure. For /ztoms/preview/ use `alias /workspace/site/app/frontend/dist/;` plus `try_files $uri $uri/ /ztoms/preview/index.html;`. For /ztoms/preview/api/ resolve the dynamically-spawned site-backend at request time via a variable: `set $backend http://site-backend:3000; rewrite ^/ztoms/preview/api/(.*)$ /api/$1 break; proxy_pass $backend;` (the base config already declares `resolver 127.0.0.11`).", {"snippet": {"type": "string"}}, ["snippet"]),
+        fn("write_nginx_config", "Write additional custom nginx location blocks (included in the base server block) and reload; rolls back on validation failure. The standard /ztoms/preview/ static route and /ztoms/preview/api/ backend proxy are already configured — only write extra locations if the site needs them (e.g. custom proxying or redirects).", {"snippet": {"type": "string"}}, ["snippet"]),
         fn("build_frontend", "Build the frontend (npm install && npm run build).", {}, []),
         fn("build_backend", "Build the backend Docker image.", {}, []),
         fn("restart_backend", "Restart the backend container.", {}, []),

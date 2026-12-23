@@ -15,3 +15,6 @@ dist/
 
 # env
 .env
+
+# runtime-generated nginx snippet (harness write_nginx_config)
+deploy/nginx/conf.d/site/site-generated.conf

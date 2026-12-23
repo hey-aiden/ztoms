@@ -6,7 +6,7 @@ from pathlib import Path
 
 from harness.app.tools.base import ToolResult
 
-_SITE_CONF = "site.conf"
+_SITE_CONF = "site-generated.conf"
 
 
 def _docker_exec(container: str, command: str) -> list[str]:
