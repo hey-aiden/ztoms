@@ -2,9 +2,10 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-# mysql client is used by the run_sql tool (invoked via docker exec or subprocess)
+# mysql client (run_sql) + docker CLI (talks to the host daemon via mounted socket).
+# Note: install `docker-cli`, NOT `docker.io` (the daemon) — the harness only needs the client.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends default-mysql-client docker.io \
+    && apt-get install -y --no-install-recommends default-mysql-client docker-cli \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
