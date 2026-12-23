@@ -16,6 +16,14 @@ http {
         listen 80;
         server_name _;
 
+        # 重定向用相对路径，保留访问方的主机/端口
+        absolute_redirect off;
+
+        # 根路径 -> /ztoms/（方便直接访问根地址时自动跳转）
+        location = / {
+            return 302 /ztoms/;
+        }
+
         # Workbench (Vite dev server, base=/ztoms/)
         location /ztoms/ {
             proxy_pass http://workbench:5173;
