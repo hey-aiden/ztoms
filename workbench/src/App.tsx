@@ -72,7 +72,7 @@ export default function App() {
             {tab === "code" && (
               <div className="code">
                 <div className="code__tree">
-                  <FileTree onSelect={handleSelect} />
+                  <FileTree onSelect={handleSelect} selectedPath={selected} />
                 </div>
                 <div className="code__editor">
                   {selected ? (

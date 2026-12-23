@@ -532,15 +532,16 @@ input {
 /* ============================ file tree ============================ */
 
 .tree {
-  padding: 8px;
+  padding: 10px 8px;
   font-size: 12.5px;
+  user-select: none;
 }
 
 .tree__toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 2px 4px 8px;
+  padding: 0 8px 8px;
 }
 
 .tree__label {
@@ -577,10 +578,11 @@ input {
   align-items: center;
   gap: 6px;
   width: 100%;
-  padding: 4px 8px;
+  padding: 3px 8px;
   border-radius: var(--radius-sm);
   text-align: left;
   color: var(--text-2);
+  cursor: pointer;
   transition: background 0.1s ease, color 0.1s ease;
 }
 
@@ -589,31 +591,56 @@ input {
   color: var(--text);
 }
 
-.tree__row--file {
-  font-family: var(--font-mono);
-  font-size: 12px;
+.tree__row--selected,
+.tree__row--selected:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 .tree__caret {
   width: 12px;
-  font-size: 10px;
+  font-size: 9px;
   color: var(--text-3);
   flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .tree__icon {
-  width: 14px;
-  text-align: center;
   flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tree__icon--dir {
   color: var(--text-3);
 }
 
-.tree__dir {
+.tree__icon--file {
+  color: var(--text-3);
+}
+
+.tree__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tree__row--file .tree__name {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.tree__name--dir {
   font-weight: 500;
 }
 
 .tree__nested {
-  padding-left: 14px;
+  margin-left: 9px;
+  padding-left: 12px;
+  border-left: 1px solid var(--border);
 }
 
 /* ============================ asset upload (tab panel) ============================ */
