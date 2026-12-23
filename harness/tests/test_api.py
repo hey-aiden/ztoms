@@ -35,6 +35,7 @@ def make_config(tmp_path) -> Config:
         nginx_reload_cmd="nginx -s reload",
         use_external_nginx=False,
         use_external_mysql=False,
+        max_user_messages=2,
     )
 
 
@@ -96,6 +97,27 @@ def test_get_session_empty(tmp_path):
     resp = client.get("/api/session")
     assert resp.status_code == 200
     assert resp.json()["messages"] == []
+    assert resp.json()["max_user_messages"] == 2
+
+
+def test_chat_limit_reached(tmp_path):
+    config = make_config(tmp_path)
+    session_path = Path(config.workspace_dir) / ".harness" / "session.json"
+    save_session(
+        session_path,
+        Session(
+            messages=[
+                {"role": "user", "content": "a"},
+                {"role": "assistant", "content": "b"},
+                {"role": "user", "content": "c"},
+                {"role": "assistant", "content": "d"},
+            ],
+            assets=[],
+        ),
+    )
+    client = TestClient(create_app(config))
+    resp = client.post("/api/chat", json={"message": "hi"})
+    assert resp.status_code == 429
 
 
 def test_files_get_list_and_read(tmp_path):

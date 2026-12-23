@@ -19,3 +19,10 @@ def test_config_from_env(monkeypatch):
     assert cfg.deepseek_model == "deepseek-chat"
     assert cfg.db_dsn == "mysql+pymysql://site:site@mysql:3306/site"
     assert cfg.backend_port == 4000
+
+
+def test_config_max_user_messages(monkeypatch):
+    monkeypatch.delenv("MAX_USER_MESSAGES", raising=False)
+    assert load_config().max_user_messages == 2
+    monkeypatch.setenv("MAX_USER_MESSAGES", "5")
+    assert load_config().max_user_messages == 5

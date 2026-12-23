@@ -285,6 +285,16 @@ input {
   gap: 8px;
 }
 
+.chat__limit {
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--text-2);
+  text-align: center;
+  background: var(--warn-soft);
+  border: 1px solid #fde68a;
+  border-radius: var(--radius);
+}
+
 .chat__input {
   flex: 1;
   padding: 9px 12px;

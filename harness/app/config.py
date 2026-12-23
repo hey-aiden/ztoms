@@ -30,6 +30,7 @@ class Config:
     nginx_reload_cmd: str
     use_external_nginx: bool
     use_external_mysql: bool
+    max_user_messages: int
 
 
 def load_config() -> Config:
@@ -55,4 +56,5 @@ def load_config() -> Config:
         nginx_reload_cmd=env.get("NGINX_RELOAD_CMD", "nginx -s reload"),
         use_external_nginx=_as_bool(env.get("USE_EXTERNAL_NGINX", "false")),
         use_external_mysql=_as_bool(env.get("USE_EXTERNAL_MYSQL", "false")),
+        max_user_messages=int(env.get("MAX_USER_MESSAGES", "2")),
     )

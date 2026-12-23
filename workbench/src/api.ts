@@ -78,6 +78,7 @@ export async function uploadAsset(file: File): Promise<{ path: string }> {
 export async function getSession(): Promise<{
   messages: { role: string; content: string }[];
   assets: string[];
+  max_user_messages: number;
 }> {
   const resp = await fetch(`${BASE}api/session`);
   if (!resp.ok) throw new Error(`session failed: ${resp.status}`);

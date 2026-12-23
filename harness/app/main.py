@@ -201,7 +201,11 @@ def create_app(config: Config, *, agent=None, triggers=None) -> FastAPI:
     @app.get("/api/session")
     def get_session():
         session = load_session(_session_path(config))
-        return {"messages": session.messages, "assets": session.assets}
+        return {
+            "messages": session.messages,
+            "assets": session.assets,
+            "max_user_messages": config.max_user_messages,
+        }
 
     @app.get("/api/files")
     def get_file(path: str = ""):
@@ -259,6 +263,12 @@ def create_app(config: Config, *, agent=None, triggers=None) -> FastAPI:
         message = payload.get("message", "")
         session_path = _session_path(config)
         session = load_session(session_path)
+        user_count = sum(1 for m in session.messages if m.get("role") == "user")
+        if user_count >= config.max_user_messages:
+            return JSONResponse(
+                {"error": f"demo input limit reached ({config.max_user_messages})"},
+                status_code=429,
+            )
         agent_messages = (
             [{"role": "system", "content": build_system_prompt(session.assets)}]
             + list(session.messages)

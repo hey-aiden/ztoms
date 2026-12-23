@@ -1,20 +1,22 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { sendChat } from "../api";
+import { getSession, sendChat } from "../api";
 import type { SseEvent } from "../types";
 import { ChatPanel } from "./ChatPanel";
 import { ToolStatus } from "./ToolStatus";
 
 vi.mock("../api", () => ({
   sendChat: vi.fn(),
-  getSession: vi.fn().mockResolvedValue({ messages: [], assets: [] }),
+  getSession: vi.fn().mockResolvedValue({ messages: [], assets: [], max_user_messages: 2 }),
 }));
 
 const sendChatMock = vi.mocked(sendChat);
+const getSessionMock = vi.mocked(getSession);
 
 describe("ChatPanel", () => {
   beforeEach(() => {
     sendChatMock.mockReset();
+    getSessionMock.mockResolvedValue({ messages: [], assets: [], max_user_messages: 2 });
   });
 
   it("appends user input and streamed reply", async () => {
@@ -29,6 +31,23 @@ describe("ChatPanel", () => {
 
     expect(await screen.findByText("make a site")).toBeInTheDocument();
     expect(await screen.findByText("你好")).toBeInTheDocument();
+  });
+
+  it("shows limit message when user count reaches max", async () => {
+    getSessionMock.mockResolvedValue({
+      messages: [
+        { role: "user", content: "a" },
+        { role: "assistant", content: "b" },
+        { role: "user", content: "c" },
+        { role: "assistant", content: "d" },
+      ],
+      assets: [],
+      max_user_messages: 2,
+    });
+
+    render(<ChatPanel />);
+    expect(await screen.findByTestId("chat-limit")).toBeInTheDocument();
+    expect(screen.queryByPlaceholderText("描述你想生成的站点")).not.toBeInTheDocument();
   });
 });
 
