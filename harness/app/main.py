@@ -9,12 +9,13 @@ from pathlib import Path
 from typing import Callable
 
 from fastapi import FastAPI, UploadFile
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import JSONResponse, Response, StreamingResponse
 
 from harness.app.agent import TurnResult, build_system_prompt, run_agent_turn
 from harness.app.config import Config, load_config
 from harness.app.deepseek import DeepSeekAgentClient, make_client
 from harness.app.events import Event, make_event, to_sse
+from harness.app.export import zip_dir
 from harness.app.session import load_session, save_session
 from harness.app.tools.base import ToolResult, safe_resolve, save_trigger_for
 from harness.app.tools.build import build_backend, build_frontend, health_probe, restart_backend
@@ -185,6 +186,17 @@ def create_app(config: Config, *, agent=None, triggers=None) -> FastAPI:
     @app.get("/api/health")
     def health():
         return {"ok": True}
+
+    @app.get("/api/export")
+    def export_site():
+        app_dir = Path(config.site_dir) / "app"
+        if not app_dir.is_dir():
+            return JSONResponse({"error": "no site generated"}, status_code=404)
+        return Response(
+            content=zip_dir(app_dir),
+            media_type="application/zip",
+            headers={"Content-Disposition": 'attachment; filename="site.zip"'},
+        )
 
     @app.get("/api/files")
     def get_file(path: str = ""):

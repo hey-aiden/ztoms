@@ -35,6 +35,9 @@ export default function App() {
           <span className="app__logo">A</span>
           <span className="app__title">AI 建站工作台</span>
         </div>
+        <a className="btn btn--ghost" href="/api/export" download="site.zip">
+          导出代码
+        </a>
       </header>
       <div className="app__body">
         <aside className={`app__chat${chatOpen ? "" : " app__chat--collapsed"}`}>

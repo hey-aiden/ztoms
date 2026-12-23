@@ -1,4 +1,6 @@
 from pathlib import Path
+import io
+import zipfile
 
 from fastapi.testclient import TestClient
 
@@ -54,6 +56,25 @@ def test_tool_registry_file_tools_accept_str_config(tmp_path):
     registry = _build_tool_registry(config, _default_run, on_output=lambda tool: lambda s, d: None)
     res = registry["list_dir"]({"path": "app"})
     assert res.ok is False  # path does not exist, but must not raise
+
+
+def test_export_site(tmp_path):
+    config = make_config(tmp_path)
+    app_dir = Path(config.site_dir) / "app"
+    (app_dir / "frontend" / "src").mkdir(parents=True)
+    (app_dir / "frontend" / "src" / "App.tsx").write_text("x")
+
+    client = TestClient(create_app(config))
+    resp = client.get("/api/export")
+    assert resp.status_code == 200
+    assert resp.headers["content-type"].startswith("application/zip")
+    zf = zipfile.ZipFile(io.BytesIO(resp.content))
+    assert "frontend/src/App.tsx" in zf.namelist()
+
+
+def test_export_no_site_returns_404(tmp_path):
+    client = TestClient(create_app(make_config(tmp_path)))
+    assert client.get("/api/export").status_code == 404
 
 
 def test_files_get_list_and_read(tmp_path):
